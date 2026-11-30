@@ -2,6 +2,7 @@ import 'package:excise/app/app_scope.dart';
 import 'package:excise/app/theme.dart';
 import 'package:excise/data/models/nutrition_models.dart';
 import 'package:excise/data/repositories/diet_plan_repository.dart';
+import 'package:excise/ui/screens/bmr_calculator_screen.dart';
 import 'package:excise/ui/screens/diet_plan_detail_screen.dart';
 import 'package:excise/ui/screens/diet_plan_editor_screen.dart';
 import 'package:flutter/material.dart';
@@ -76,6 +77,13 @@ class _DietPlanListScreenState extends State<DietPlanListScreen> {
     if (mounted) _loadPlans();
   }
 
+  Future<void> _openCalculator() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const BmrCalculatorScreen()),
+    );
+  }
+
   Future<void> _duplicatePlan(DietPlan plan) async {
     final copy = await _repo?.duplicatePlan(plan);
     if (!mounted) return;
@@ -121,6 +129,8 @@ class _DietPlanListScreenState extends State<DietPlanListScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
               children: [
+                _calculatorCard(),
+                const SizedBox(height: 20),
                 _sectionHeader('骨架模板', '数值留空，之后自己填'),
                 const SizedBox(height: 10),
                 _presetRow(),
@@ -142,6 +152,55 @@ class _DietPlanListScreenState extends State<DietPlanListScreen> {
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded, size: 20),
         label: const Text('新建饮食计划'),
+      ),
+    );
+  }
+
+  Widget _calculatorCard() {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: _openCalculator,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppTheme.divider.withValues(alpha: 0.45)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppTheme.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: const Icon(Icons.calculate_rounded, size: 21, color: AppTheme.primary),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '基础代谢计算器',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                    ),
+                    SizedBox(height: 3),
+                    Text(
+                      '先算 BMR 与每日消耗，再决定吃多少',
+                      style: TextStyle(fontSize: 11, color: AppTheme.textTertiary),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, size: 20, color: AppTheme.textTertiary),
+            ],
+          ),
+        ),
       ),
     );
   }
