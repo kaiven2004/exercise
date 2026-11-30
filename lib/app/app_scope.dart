@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'package:excise/data/repositories/app_settings.dart';
+import 'package:excise/data/repositories/auth_repository.dart';
 import 'package:excise/data/repositories/body_stats_repository.dart';
 import 'package:excise/data/repositories/custom_plan_repository.dart';
 import 'package:excise/data/repositories/diet_plan_repository.dart';
@@ -19,6 +20,7 @@ class AppServices {
   final BodyStatsRepository bodyStats;
   final AppSettings settings;
   final RestReminder restReminder;
+  final LocalAuthRepository auth;
 
   const AppServices({
     required this.workouts,
@@ -29,6 +31,7 @@ class AppServices {
     required this.bodyStats,
     required this.settings,
     required this.restReminder,
+    required this.auth,
   });
 
   static Future<AppServices> create() async {
@@ -39,6 +42,7 @@ class AppServices {
     final recipes = LocalRecipeRepository();
     final bodyStats = BodyStatsRepository();
     final settings = AppSettings();
+    final auth = LocalAuthRepository();
     await Future.wait([
       favorites.init(),
       plans.init(),
@@ -46,6 +50,7 @@ class AppServices {
       recipes.init(),
       bodyStats.init(),
       settings.init(),
+      auth.init(),
     ]);
     // 先修旧历史里的重复 ID，再让 v2 仓库一次性导入，避免 10053–10061 串到肩部。
     await LocalTrainingHistoryRepository().init();
@@ -59,6 +64,7 @@ class AppServices {
       bodyStats: bodyStats,
       settings: settings,
       restReminder: RestReminder(),
+      auth: auth,
     );
   }
 }

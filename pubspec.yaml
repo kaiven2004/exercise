@@ -20,6 +20,7 @@ dependencies:
   wakelock_plus: ^1.2.8
   lpinyin: ^2.0.3
   flutter_local_notifications: ^17.2.4
+  crypto: ^3.0.5
 
 dev_dependencies:
   flutter_test:

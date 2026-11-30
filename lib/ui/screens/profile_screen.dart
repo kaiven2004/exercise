@@ -1,16 +1,19 @@
 import 'package:excise/app/app_scope.dart';
 import 'package:excise/app/theme.dart';
+import 'package:excise/data/models/auth_models.dart';
+import 'package:excise/ui/screens/account_screen.dart';
 import 'package:excise/ui/screens/body_stats_screen.dart';
 import 'package:excise/ui/screens/favorites_screen.dart';
 import 'package:flutter/material.dart';
 
-/// 我的：收藏、身体数据、训练偏好与关于。收藏不再占用底部导航。
+/// 我的：账号、收藏、身体数据、训练偏好与关于。收藏不再占用底部导航。
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final settings = AppScope.of(context).settings;
+    final auth = AppScope.of(context).auth;
     return Scaffold(
       backgroundColor: AppTheme.bgMain,
       body: SafeArea(
@@ -20,8 +23,13 @@ class ProfileScreen extends StatelessWidget {
           children: [
             const Text('我的', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: AppTheme.textPrimary)),
             const SizedBox(height: 3),
-            const Text('数据都在本机，不需要账号', style: TextStyle(fontSize: 13, color: AppTheme.textTertiary)),
+            const Text('训练数据始终存在本机，登录只用于账号', style: TextStyle(fontSize: 13, color: AppTheme.textTertiary)),
             const SizedBox(height: 18),
+            ListenableBuilder(
+              listenable: auth,
+              builder: (context, _) => _accountCard(context, auth.currentUser),
+            ),
+            const SizedBox(height: 16),
             _group([
               _row(
                 icon: Icons.favorite_border_rounded,
@@ -76,13 +84,78 @@ class ProfileScreen extends StatelessWidget {
                   applicationName: 'Excise',
                   applicationVersion: 'v1',
                   applicationLegalese:
-                      '本地优先的训练工具，不做账号与云同步。\n\n'
+                      '本地优先的训练工具，账号可选，训练数据始终保存在本机。\n\n'
                       '部分动作示范图来自 free-exercise-db（Unlicense / 公共领域）\n'
                       'https://github.com/yuhonas/free-exercise-db',
                 ),
               ),
             ]),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _accountCard(BuildContext context, AuthUser? user) {
+    final loggedIn = user != null;
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        key: const Key('profile_account_card'),
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const AccountScreen()),
+        ),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 13, 12, 13),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppTheme.divider.withValues(alpha: 0.5)),
+          ),
+          child: Row(
+            children: [
+              if (loggedIn)
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: AppTheme.primary.withValues(alpha: 0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text(
+                    user.initial,
+                    style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppTheme.primary),
+                  ),
+                )
+              else
+                _leading(Icons.person_outline_rounded, AppTheme.primary),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      loggedIn ? user.username : '登录 / 注册',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      loggedIn ? '本地账号 · 点此查看或退出登录' : '本地账号，密码只保存在这台手机',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 11, color: AppTheme.textTertiary),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right, size: 20, color: AppTheme.textTertiary),
+            ],
+          ),
         ),
       ),
     );
