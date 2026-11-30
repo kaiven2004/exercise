@@ -5,6 +5,7 @@ import 'package:excise/data/repositories/body_stats_repository.dart';
 import 'package:excise/data/repositories/custom_plan_repository.dart';
 import 'package:excise/data/repositories/diet_plan_repository.dart';
 import 'package:excise/data/repositories/local_repositories.dart';
+import 'package:excise/data/repositories/recipe_repository.dart';
 import 'package:excise/data/repositories/workout_repository.dart';
 import 'package:excise/data/services/rest_reminder.dart';
 
@@ -14,6 +15,7 @@ class AppServices {
   final LocalFavoriteRepository favorites;
   final LocalCustomPlanRepository plans;
   final LocalDietPlanRepository dietPlans;
+  final LocalRecipeRepository recipes;
   final BodyStatsRepository bodyStats;
   final AppSettings settings;
   final RestReminder restReminder;
@@ -23,6 +25,7 @@ class AppServices {
     required this.favorites,
     required this.plans,
     required this.dietPlans,
+    required this.recipes,
     required this.bodyStats,
     required this.settings,
     required this.restReminder,
@@ -33,12 +36,14 @@ class AppServices {
     final favorites = LocalFavoriteRepository();
     final plans = LocalCustomPlanRepository();
     final dietPlans = LocalDietPlanRepository();
+    final recipes = LocalRecipeRepository();
     final bodyStats = BodyStatsRepository();
     final settings = AppSettings();
     await Future.wait([
       favorites.init(),
       plans.init(),
       dietPlans.init(),
+      recipes.init(),
       bodyStats.init(),
       settings.init(),
     ]);
@@ -50,6 +55,7 @@ class AppServices {
       favorites: favorites,
       plans: plans,
       dietPlans: dietPlans,
+      recipes: recipes,
       bodyStats: bodyStats,
       settings: settings,
       restReminder: RestReminder(),

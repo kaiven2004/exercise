@@ -5,6 +5,8 @@ import 'package:excise/data/repositories/diet_plan_repository.dart';
 import 'package:excise/ui/screens/bmr_calculator_screen.dart';
 import 'package:excise/ui/screens/diet_plan_detail_screen.dart';
 import 'package:excise/ui/screens/diet_plan_editor_screen.dart';
+import 'package:excise/ui/screens/food_library_screen.dart';
+import 'package:excise/ui/screens/recipe_list_screen.dart';
 import 'package:flutter/material.dart';
 
 /// 饮食计划列表：骨架模板 + 我的饮食计划。
@@ -84,6 +86,20 @@ class _DietPlanListScreenState extends State<DietPlanListScreen> {
     );
   }
 
+  Future<void> _openFoodLibrary() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const FoodLibraryScreen()),
+    );
+  }
+
+  Future<void> _openRecipes() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const RecipeListScreen()),
+    );
+  }
+
   Future<void> _duplicatePlan(DietPlan plan) async {
     final copy = await _repo?.duplicatePlan(plan);
     if (!mounted) return;
@@ -129,7 +145,7 @@ class _DietPlanListScreenState extends State<DietPlanListScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
               children: [
-                _calculatorCard(),
+                _toolsCard(),
                 const SizedBox(height: 20),
                 _sectionHeader('骨架模板', '数值留空，之后自己填'),
                 const SizedBox(height: 10),
@@ -156,50 +172,94 @@ class _DietPlanListScreenState extends State<DietPlanListScreen> {
     );
   }
 
-  Widget _calculatorCard() {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: _openCalculator,
+  Widget _toolsCard() {
+    return Container(
+      decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppTheme.divider.withValues(alpha: 0.45)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppTheme.primary.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: const Icon(Icons.calculate_rounded, size: 21, color: AppTheme.primary),
+        border: Border.all(color: AppTheme.divider.withValues(alpha: 0.45)),
+      ),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          children: [
+            _toolRow(
+              icon: Icons.calculate_rounded,
+              color: AppTheme.primary,
+              title: '基础代谢计算器',
+              subtitle: '先算 BMR 与每日消耗，再决定吃多少',
+              onTap: _openCalculator,
+            ),
+            _toolDivider(),
+            _toolRow(
+              icon: Icons.restaurant_menu_rounded,
+              color: AppTheme.accent,
+              title: '食物库',
+              subtitle: '查天然食物每 100g 的热量',
+              onTap: _openFoodLibrary,
+            ),
+            _toolDivider(),
+            _toolRow(
+              icon: Icons.menu_book_rounded,
+              color: AppTheme.accentWarm,
+              title: '我的菜谱',
+              subtitle: '配料 + 克数，自动算总热量',
+              onTap: _openRecipes,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _toolDivider() => Divider(
+        height: 0.5,
+        indent: 64,
+        color: AppTheme.divider.withValues(alpha: 0.5),
+      );
+
+  Widget _toolRow({
+    required IconData icon,
+    required Color color,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(10),
               ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      '基础代谢计算器',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
-                    ),
-                    SizedBox(height: 3),
-                    Text(
-                      '先算 BMR 与每日消耗，再决定吃多少',
-                      style: TextStyle(fontSize: 11, color: AppTheme.textTertiary),
-                    ),
-                  ],
-                ),
+              child: Icon(icon, size: 20, color: color),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(fontSize: 11, color: AppTheme.textTertiary),
+                  ),
+                ],
               ),
-              const Icon(Icons.chevron_right_rounded, size: 20, color: AppTheme.textTertiary),
-            ],
-          ),
+            ),
+            const Icon(Icons.chevron_right_rounded, size: 20, color: AppTheme.textTertiary),
+          ],
         ),
       ),
     );
