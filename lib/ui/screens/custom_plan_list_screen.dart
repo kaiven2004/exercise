@@ -5,6 +5,7 @@ import 'package:excise/data/models/workout_models.dart';
 import 'package:excise/data/repositories/custom_plan_repository.dart';
 import 'package:excise/data/workout_templates.dart';
 import 'package:excise/ui/screens/custom_plan_editor_screen.dart';
+import 'package:excise/ui/screens/diet_plan_list_screen.dart';
 import 'package:excise/ui/screens/workout_runner_screen.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:flutter/material.dart';
@@ -21,6 +22,7 @@ class _CustomPlanListScreenState extends State<CustomPlanListScreen> {
   LocalCustomPlanRepository? _repo;
   List<CustomPlan> _plans = [];
   List<WorkoutSession> _sessions = const [];
+  int _dietCount = 0;
   bool _loading = true;
 
   @override
@@ -39,6 +41,7 @@ class _CustomPlanListScreenState extends State<CustomPlanListScreen> {
     setState(() {
       _plans = _repo?.getPlans() ?? const [];
       _sessions = services.workouts.getSessions();
+      _dietCount = services.dietPlans.getPlans().length;
       _loading = false;
     });
   }
@@ -125,6 +128,14 @@ class _CustomPlanListScreenState extends State<CustomPlanListScreen> {
     if (mounted) _loadPlans();
   }
 
+  Future<void> _openDietPlans() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const DietPlanListScreen()),
+    );
+    if (mounted) _loadPlans();
+  }
+
   Future<void> _openEditor({CustomPlan? plan}) async {
     await Navigator.push(
       context,
@@ -156,6 +167,8 @@ class _CustomPlanListScreenState extends State<CustomPlanListScreen> {
           : ListView(
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
               children: [
+                _dietEntryCard(),
+                const SizedBox(height: 20),
                 _sectionHeader('模板库', '一键生成我的计划'),
                 const SizedBox(height: 10),
                 _templateRow(),
@@ -177,6 +190,57 @@ class _CustomPlanListScreenState extends State<CustomPlanListScreen> {
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded, size: 20),
         label: const Text('新建计划'),
+      ),
+    );
+  }
+
+  Widget _dietEntryCard() {
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: _openDietPlans,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppTheme.divider.withValues(alpha: 0.45)),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppTheme.accentWarm.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(11),
+                ),
+                child: const Icon(Icons.restaurant_menu_rounded, size: 21, color: AppTheme.accentWarm),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      '饮食计划',
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppTheme.textPrimary),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      _dietCount > 0
+                          ? '减脂 / 碳循环 / 碳水渐降 · $_dietCount 个计划'
+                          : '减脂 / 碳循环 / 碳水渐降',
+                      style: const TextStyle(fontSize: 11, color: AppTheme.textTertiary),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, size: 20, color: AppTheme.textTertiary),
+            ],
+          ),
+        ),
       ),
     );
   }

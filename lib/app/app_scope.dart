@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:excise/data/repositories/app_settings.dart';
 import 'package:excise/data/repositories/body_stats_repository.dart';
 import 'package:excise/data/repositories/custom_plan_repository.dart';
+import 'package:excise/data/repositories/diet_plan_repository.dart';
 import 'package:excise/data/repositories/local_repositories.dart';
 import 'package:excise/data/repositories/workout_repository.dart';
 import 'package:excise/data/services/rest_reminder.dart';
@@ -12,6 +13,7 @@ class AppServices {
   final WorkoutRepository workouts;
   final LocalFavoriteRepository favorites;
   final LocalCustomPlanRepository plans;
+  final LocalDietPlanRepository dietPlans;
   final BodyStatsRepository bodyStats;
   final AppSettings settings;
   final RestReminder restReminder;
@@ -20,6 +22,7 @@ class AppServices {
     required this.workouts,
     required this.favorites,
     required this.plans,
+    required this.dietPlans,
     required this.bodyStats,
     required this.settings,
     required this.restReminder,
@@ -29,11 +32,13 @@ class AppServices {
     final workouts = WorkoutRepository();
     final favorites = LocalFavoriteRepository();
     final plans = LocalCustomPlanRepository();
+    final dietPlans = LocalDietPlanRepository();
     final bodyStats = BodyStatsRepository();
     final settings = AppSettings();
     await Future.wait([
       favorites.init(),
       plans.init(),
+      dietPlans.init(),
       bodyStats.init(),
       settings.init(),
     ]);
@@ -44,6 +49,7 @@ class AppServices {
       workouts: workouts,
       favorites: favorites,
       plans: plans,
+      dietPlans: dietPlans,
       bodyStats: bodyStats,
       settings: settings,
       restReminder: RestReminder(),

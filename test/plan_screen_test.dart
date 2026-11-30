@@ -36,6 +36,8 @@ void main() {
     expect(find.text('我的计划'), findsOneWidget);
 
     // 生成的计划可以直接开始。
+    await tester.ensureVisible(find.text('开始'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('开始'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
