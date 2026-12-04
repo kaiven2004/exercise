@@ -14,6 +14,9 @@ class LocalDietPlanRepository extends ChangeNotifier {
     _prefs ??= await SharedPreferences.getInstance();
   }
 
+  /// 导入备份后让页面重新读取饮食计划。
+  void reload() => notifyListeners();
+
   List<DietPlan> getPlans() {
     final jsons = _prefs?.getStringList(_key) ?? [];
     final plans = <DietPlan>[];

@@ -1,6 +1,5 @@
 import 'package:excise/data/models/models.dart';
 import 'package:excise/data/repositories/local_repositories.dart';
-import 'package:excise/ui/widgets/svg_icons.dart';
 import 'package:excise/app/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';

@@ -2,6 +2,7 @@ import 'package:excise/app/app_scope.dart';
 import 'package:excise/app/theme.dart';
 import 'package:excise/data/models/auth_models.dart';
 import 'package:excise/ui/screens/account_screen.dart';
+import 'package:excise/ui/screens/backup_screen.dart';
 import 'package:excise/ui/screens/body_stats_screen.dart';
 import 'package:excise/ui/screens/favorites_screen.dart';
 import 'package:flutter/material.dart';
@@ -69,6 +70,19 @@ class ProfileScreen extends StatelessWidget {
                   subtitle: settings.restEnabled ? '完成一组后自动开始休息计时' : '已关闭，完成一组后直接进入下一组',
                   value: settings.restEnabled,
                   onChanged: settings.setRestEnabled,
+                ),
+              ),
+            ]),
+            const SizedBox(height: 16),
+            _group([
+              _row(
+                icon: Icons.backup_outlined,
+                color: AppTheme.accentPurple,
+                title: '数据备份',
+                subtitle: '导出到文件，换机或重装时恢复',
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const BackupScreen()),
                 ),
               ),
             ]),

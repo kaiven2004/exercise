@@ -13,7 +13,6 @@ class CategoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final repo = SampleExerciseRepository();
     final sectionColors = {
       WorkoutSection.strength: AppTheme.primary,

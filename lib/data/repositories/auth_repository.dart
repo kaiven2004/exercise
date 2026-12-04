@@ -50,8 +50,14 @@ class LocalAuthRepository extends AuthRepository {
   @override
   Future<void> init() async {
     if (_prefs != null) return;
-    _prefs = await SharedPreferences.getInstance();
-    final jsons = _prefs?.getStringList(_accountsKey) ?? const [];
+    await reload(notify: false);
+  }
+
+  /// 导入备份后重新读取账号数据。
+  Future<void> reload({bool notify = true}) async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    _prefs = prefs;
+    final jsons = prefs.getStringList(_accountsKey) ?? const [];
     final accounts = <_StoredAccount>[];
     for (final json in jsons) {
       try {
@@ -61,8 +67,9 @@ class LocalAuthRepository extends AuthRepository {
       }
     }
     _accounts = accounts;
-    final current = _prefs?.getString(_currentKey);
+    final current = prefs.getString(_currentKey);
     _currentId = accounts.any((a) => a.user.id == current) ? current : null;
+    if (notify) notifyListeners();
   }
 
   @override

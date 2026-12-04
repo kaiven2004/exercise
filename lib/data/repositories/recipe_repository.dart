@@ -14,6 +14,9 @@ class LocalRecipeRepository extends ChangeNotifier {
     _prefs ??= await SharedPreferences.getInstance();
   }
 
+  /// 导入备份后让页面重新读取菜谱。
+  void reload() => notifyListeners();
+
   List<Recipe> getRecipes() {
     final jsons = _prefs?.getStringList(_key) ?? [];
     final recipes = <Recipe>[];

@@ -24,6 +24,9 @@ class WorkoutRepository extends ChangeNotifier {
 
   bool get isReady => _prefs != null;
 
+  /// 导入备份后让进度、训练页重新读取记录。
+  void reload() => notifyListeners();
+
   List<WorkoutSession> getSessions() {
     final jsons = _prefs?.getStringList(_sessionsKey) ?? const [];
     final sessions = <WorkoutSession>[];

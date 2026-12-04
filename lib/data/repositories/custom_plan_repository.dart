@@ -12,6 +12,9 @@ class LocalCustomPlanRepository extends ChangeNotifier implements CustomPlanRepo
     _prefs ??= await SharedPreferences.getInstance();
   }
 
+  /// 导入备份后让页面重新读取计划。
+  void reload() => notifyListeners();
+
   @override
   List<CustomPlan> getPlans() {
     final jsons = _prefs?.getStringList(_key) ?? [];

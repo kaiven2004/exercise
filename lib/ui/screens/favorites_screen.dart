@@ -1,6 +1,5 @@
 import 'package:excise/data/models/models.dart';
 import 'package:excise/data/repositories/custom_plan_repository.dart';
-import 'package:excise/data/repositories/local_repositories.dart';
 import 'package:excise/data/repositories/sample_repository.dart';
 import 'package:excise/ui/screens/exercise_detail_screen.dart';
 import 'package:excise/ui/widgets/exercise_image.dart';
@@ -88,7 +87,6 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: AppTheme.bgMain,
       appBar: AppBar(

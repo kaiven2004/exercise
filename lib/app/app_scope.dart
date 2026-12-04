@@ -8,6 +8,7 @@ import 'package:excise/data/repositories/diet_plan_repository.dart';
 import 'package:excise/data/repositories/local_repositories.dart';
 import 'package:excise/data/repositories/recipe_repository.dart';
 import 'package:excise/data/repositories/workout_repository.dart';
+import 'package:excise/data/services/backup_service.dart';
 import 'package:excise/data/services/rest_reminder.dart';
 
 /// 应用级依赖。main() 里一次性初始化，页面通过 AppScope 读取。
@@ -21,6 +22,7 @@ class AppServices {
   final AppSettings settings;
   final RestReminder restReminder;
   final LocalAuthRepository auth;
+  final BackupService backup;
 
   const AppServices({
     required this.workouts,
@@ -32,6 +34,7 @@ class AppServices {
     required this.settings,
     required this.restReminder,
     required this.auth,
+    required this.backup,
   });
 
   static Future<AppServices> create() async {
@@ -43,6 +46,7 @@ class AppServices {
     final bodyStats = BodyStatsRepository();
     final settings = AppSettings();
     final auth = LocalAuthRepository();
+    final backup = await BackupService.create();
     await Future.wait([
       favorites.init(),
       plans.init(),
@@ -65,7 +69,18 @@ class AppServices {
       settings: settings,
       restReminder: RestReminder(),
       auth: auth,
+      backup: backup,
     );
+  }
+
+  /// 从备份恢复后重新读取各仓库缓存并通知页面刷新。
+  Future<void> reloadAfterRestore() async {
+    await auth.reload();
+    await settings.reload();
+    plans.reload();
+    dietPlans.reload();
+    recipes.reload();
+    workouts.reload();
   }
 }
 

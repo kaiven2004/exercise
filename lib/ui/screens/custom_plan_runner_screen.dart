@@ -109,7 +109,7 @@ class _CustomPlanRunnerScreenState extends State<CustomPlanRunnerScreen>
   }
 
   Future<void> _onRestFinished() async {
-    if (await Vibration.hasVibrator() ?? false) {
+    if (await Vibration.hasVibrator()) {
       Vibration.vibrate(pattern: [0, 300, 100, 300, 100, 300]);
     }
     if (mounted) {

@@ -34,6 +34,11 @@
 - 账号入口在「我的」页顶部；未登录也能正常使用全部训练和饮食功能
 - 仓库层已抽出 `AuthRepository` 接口，后续接入服务端账号时页面无需重写
 
+### 数据备份
+- 「我的 → 数据备份」把训练记录、计划、饮食、菜谱、身体数据、设置和账号导出为一个 JSON 文件
+- 换手机、重装或误清数据时可从文件恢复；恢复会覆盖本机现有数据
+- 备份文件只包含密码哈希，不含明文密码
+
 ### 其他功能
 - 搜索动作（名称/部位/要领）
 - 收藏动作
@@ -56,6 +61,20 @@
 
     flutter build apk --debug
     adb install -r build/app/outputs/flutter-apk/app-debug.apk
+
+## 发布签名
+
+release 构建会读取 `android/key.properties`：
+
+1. 复制 `android/key.properties.example` 为 `android/key.properties`
+2. 把 `storeFile` 指向自己的 `.jks`，填写密码与别名
+3. 文件不存在时自动退回 debug 签名，本地仍可正常构建
+
+`android/key.properties` 和 `.jks` 已在 `.gitignore` 中，请单独备份。丢失签名后无法覆盖升级已发布的应用。
+
+## 持续集成
+
+推送和 PR 会运行 `.github/workflows/ci.yml`：`flutter analyze --no-fatal-infos` 与 `flutter test`。
 
 ## 动作素材来源
 

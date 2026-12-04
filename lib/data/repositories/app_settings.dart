@@ -15,6 +15,14 @@ class AppSettings extends ChangeNotifier {
     _restEnabled = _prefs?.getBool(_restEnabledKey) ?? true;
   }
 
+  /// 导入备份后重新读取设置。
+  Future<void> reload() async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    _prefs = prefs;
+    _restEnabled = prefs.getBool(_restEnabledKey) ?? true;
+    notifyListeners();
+  }
+
   Future<void> setRestEnabled(bool value) async {
     if (_restEnabled == value) return;
     _restEnabled = value;

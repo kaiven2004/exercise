@@ -176,7 +176,6 @@ class _WeightChart extends StatelessWidget {
                   bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, getTitlesWidget: (v, _) {
                     final idx = v.toInt();
                     if (idx < 0 || idx >= sorted.length) return const SizedBox.shrink();
-                    final d = sorted[idx].date;
                     return Text('\/', style: const TextStyle(fontSize: 9, color: Colors.grey));
                   })),
                   topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
